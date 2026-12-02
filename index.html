@@ -1,0 +1,1151 @@
+<!doctype html>
+<html lang="en-CA">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Airway Lab is an interactive simulation for Level 2 nursing students. It helps students practise adult tracheostomy assessment, identify equipment, and make safe care decisions.">
+  <title>Airway Lab | Tracheostomy simulation</title>
+  <script>
+    try {
+      if (localStorage.getItem("airway-lab-theme") === "dark") document.documentElement.dataset.theme = "dark";
+    } catch {}
+  </script>
+  <style>:root{color-scheme:light;--ink:#102437;--muted:#506578;--ground:#eff3f5;--line:#d5e0e7;--white:#fff;--navy:#0b2132;--blue:#123f5d;--orange:#ffb874;--mint:#86dfcc;--font:"Segoe UI",system-ui,sans-serif}
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0;background:var(--ground);color:var(--ink);font:400 1rem/1.45 var(--font)}
+button{font:inherit;cursor:pointer;color:inherit}button:disabled{cursor:default}button:focus-visible,a:focus-visible{outline:3px solid #167a9d;outline-offset:3px}
+h1,h2,h3,p{margin:0}a{color:#065675;text-underline-offset:3px}.skip{position:absolute;left:1rem;top:-5rem;z-index:4;background:white;padding:1rem}.skip:focus{top:1rem}
+.mast{background:var(--white);border-bottom:1px solid var(--line)}.mast-inner,.frame{max-width:1510px;margin:auto;padding-inline:clamp(1rem,3.4vw,3.5rem)}
+.mast-inner{min-height:68px;display:flex;align-items:center;justify-content:space-between;gap:1rem}.brand{display:flex;align-items:center;gap:.65rem;font-size:1.28rem;font-weight:800;letter-spacing:-.04em;white-space:nowrap}.brand-light{font-weight:500}.brand-mark{display:grid;place-items:center;width:35px;height:35px;border-radius:9px;color:#fff;background:var(--blue);font-size:1.2rem}.mast-actions{display:flex;gap:.35rem;align-items:center}
+.quiet,.text-btn{border:0;background:transparent;border-radius:6px;padding:.5rem .66rem;font-size:.875rem;font-weight:650}.quiet:hover,.text-btn:hover{background:#e8eff3}.reset{border-left:1px solid var(--line);border-radius:0}
+.intro{display:flex;justify-content:space-between;align-items:flex-end;gap:1rem;padding:2.1rem 0 1.7rem}.intro h1{font-size:clamp(2rem,4vw,3.5rem);font-weight:750;letter-spacing:-.063em;line-height:1.03}.intro p{color:var(--muted);margin-top:.58rem}.intro p span{color:#708698;margin:0 .22rem}.tag{display:flex;align-items:center;gap:.48rem;color:#65340d;background:#fff0db;border:1px solid #f0d3b0;border-radius:999px;padding:.42rem .75rem;font-size:.82rem;font-weight:700;white-space:nowrap}.tag span{width:8px;height:8px;border-radius:50%;background:#b95a13}
+.layout{display:grid;grid-template-columns:minmax(205px,.87fr) minmax(390px,2.45fr) minmax(290px,1.27fr);align-items:start;gap:1rem}.panel{background:white;border:1px solid var(--line);border-radius:13px;min-width:0}.case-column{display:grid;gap:1rem}.journey{padding:1.02rem}.rail-title{display:flex;align-items:center;justify-content:space-between;gap:.5rem}.rail-title h2,.patient h2{font-size:1rem;letter-spacing:-.018em}.rail-title span{font-size:.78rem;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}.progress-track{height:4px;border-radius:5px;background:#e4ebef;margin:.79rem 0 .85rem}.progress-track i{display:block;height:100%;border-radius:5px;background:#0d786e}.step{width:100%;display:grid;grid-template-columns:30px minmax(0,1fr);align-items:center;gap:.65rem;border:0;background:transparent;border-radius:8px;text-align:left;padding:.52rem .42rem}.step:hover{background:#f2f6f8}.step[aria-current="step"]{background:#eaf1f5;color:#0b3e5c}.step-num{display:grid;place-items:center;width:29px;height:29px;border-radius:8px;border:1px solid #cddbe4;font-size:.8rem;font-weight:750;color:#425c70;background:#fff}.step[aria-current="step"] .step-num{background:#164b6b;border-color:#164b6b;color:white}.step.done:not([aria-current]) .step-num{background:#e4f5ef;color:#135b4c;border-color:#b7ded3}.step strong{display:block;font-size:.92rem}.step small{display:block;color:var(--muted);font-size:.76rem;line-height:1.2;margin-top:.15rem}
+.patient{padding:1rem}.case-heading{display:flex;align-items:center;gap:.58rem}.case-heading p,.patient-foot{color:var(--muted);font-size:.775rem}.initials{display:grid;place-items:center;flex:none;width:37px;height:37px;border-radius:50%;background:#e4edf2;color:#22506b;font-size:.8rem;font-weight:750}.vitals{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.24rem;margin:.95rem 0 .6rem;padding:.75rem 0;border-block:1px solid var(--line)}.vital small{display:block;font-size:.72rem;color:var(--muted)}.vital strong{font-size:1.13rem;font-variant-numeric:tabular-nums;letter-spacing:-.05em}.vital.alert strong{color:#a53425}
+.bench{min-width:0;overflow:hidden;border-radius:14px;background:var(--navy);color:#f2f8fb;border:1px solid #1e3a4d}.bench-head{padding:1rem 1.15rem;display:flex;align-items:center;justify-content:space-between;gap:.6rem;border-bottom:1px solid #284254}.bench-head h2{font-size:1.05rem}.bench-head p{color:#a8c0d0;font-size:.82rem;margin-top:.14rem}.bench-head>span{font-size:.75rem;padding:.25rem .55rem;border:1px solid #416077;border-radius:5px;color:#d3e3eb;white-space:nowrap}.drawing{position:relative;max-width:720px;margin:auto}.drawing canvas{display:block;width:100%;height:auto}.markers{position:absolute;inset:0;pointer-events:none}.marker{position:absolute;transform:translate(-50%,-50%);width:38px;height:38px;padding:0;border:2px solid #e4f1f4;border-radius:50%;background:#102d43;color:white;box-shadow:0 0 0 4px #0b2032b8;font-weight:800;pointer-events:auto}.marker[aria-pressed="true"]{background:var(--orange);border-color:var(--orange);color:#23190e}.marker.solved:not([aria-pressed="true"]){background:#b7f0df;border-color:#b7f0df;color:#0e453a}.marker:focus-visible{outline-color:#ffbd79}.bench-status{min-height:62px;border-top:1px solid #294456;display:flex;align-items:center;flex-wrap:wrap;gap:.42rem;padding:.7rem 1.03rem;background:#102839}.state-chip{font-size:.77rem;border:1px solid #3b586a;color:#dce9ee;border-radius:5px;padding:.22rem .44rem}.state-chip.accent{color:#a7efdf;border-color:#427769}.state-chip.warn{color:#ffd5aa;border-color:#a2734a}
+.activity{padding:1.06rem;min-height:390px}.activity h2{font-size:1.39rem;letter-spacing:-.045em;line-height:1.15}.activity p,.dialog p{color:var(--muted);margin:.48rem 0 .74rem}.activity h3{font-size:.96rem;margin:1rem 0 .35rem}.choice-list,.checks,.equipment-list{display:grid;gap:.42rem}.choice{border:1px solid #cddce4;border-radius:8px;background:#fff;text-align:left;padding:.52rem .68rem;font-size:.91rem;line-height:1.24;min-height:40px}.choice:hover:not(:disabled),.secondary:hover{background:#eaf3f7;border-color:#8dabbf}.choice[aria-pressed="true"],.choice.is-done{background:#e6f4ed;border-color:#9ac8b9;color:#135148}.choice:disabled:not(.is-done){color:#607382;background:#f3f6f7}.choice b,.choice small{display:block}.choice small{margin-top:.2rem;font-size:.76rem;color:#486075}.feedback{margin-top:.77rem;border-radius:7px;padding:.6rem .72rem;font-size:.875rem;color:#20425b;background:#e9f2f8;border-left:3px solid #6c9fb8}.feedback:empty{display:none}.feedback[data-tone="warn"]{background:#fff0df;color:#633b1b;border-color:#bf6728}.feedback[data-tone="good"]{background:#e5f5ed;color:#144e40;border-color:#3d967e}.activity-footer{margin-top:.86rem}.activity-footer:empty{display:none}.primary,.secondary{padding:.53rem .75rem;border:1px solid transparent;border-radius:7px;font-size:.88rem;font-weight:700;min-height:39px}.primary{background:#154c6c;color:white}.primary:hover{background:#0c3a54}.primary:disabled{background:#e6edf1;color:#4f6270}.secondary{background:white;border-color:#bdced8;color:#153b53}.activity-footer .primary{width:100%}.objective-list{margin:.65rem 0 .77rem;padding:0;list-style:none;display:grid;gap:.23rem}.objective-list li{font-size:.81rem;color:#405c70;display:flex;gap:.42rem}.objective-list .checkmark{color:#18735f;font-weight:800;width:1rem;flex:none}.group-title{display:flex;justify-content:space-between;gap:.5rem;align-items:baseline}.group-title small{font-size:.76rem;color:var(--muted)}.equipment{display:flex;align-items:center;justify-content:space-between;gap:.5rem;border:1px solid #d5e0e7;border-radius:8px;padding:.42rem .5rem;min-height:41px}.equipment strong{font-size:.84rem;line-height:1.1}.equipment button{font-size:.76rem;min-height:33px;padding:.31rem .52rem;white-space:nowrap}.equipment.on{background:#ebf6f2;border-color:#bddacf}.equipment[draggable="true"]{cursor:grab}.drawing.drop-target{outline:3px solid #88decc;outline-offset:-4px}.subtle{font-size:.83rem}.assessment-grid{margin-top:.65rem}.debrief{margin:.55rem 0;padding-left:1.13rem;color:#29465a;font-size:.9rem}.debrief li{margin:.35rem 0}.page-footer{display:flex;justify-content:space-between;gap:.5rem;align-items:center;color:#536979;font-size:.8125rem;padding:.75rem 0 1.5rem}.text-btn{white-space:nowrap;color:#194762}
+dialog{max-width:min(610px,calc(100vw - 2rem));width:100%;max-height:85vh;padding:0;border:1px solid #afc1cd;border-radius:12px;color:var(--ink);box-shadow:0 12px 60px #071d3555}dialog::backdrop{background:#091e34a8}.dialog-head{display:flex;align-items:center;justify-content:space-between;padding:.83rem 1.15rem;border-bottom:1px solid var(--line)}.dialog-head h2{font-size:1.27rem}.dialog-body{padding:.4rem 1.15rem 1.15rem}.dialog-body ul{padding-left:1.2rem}.dialog-body li{margin-bottom:.5rem}.dialog-buttons{display:flex;justify-content:flex-end;gap:.5rem}
+@media(max-width:1070px){.layout{grid-template-columns:minmax(0,1.55fr) minmax(290px,1fr)}.case-column{grid-column:1/-1;grid-template-columns:minmax(0,2fr) minmax(190px,1fr)}.journey nav{display:grid;grid-template-columns:repeat(5,1fr);gap:.2rem}.step{display:flex;flex-direction:column;align-items:flex-start;gap:.25rem}.step small{display:none}.patient{align-self:stretch}}
+@media(max-width:650px){.layout{grid-template-columns:minmax(0,1fr);gap:.8rem}.case-column{grid-template-columns:1fr;gap:.65rem}.patient{display:grid;grid-template-columns:1fr 1fr;gap:.35rem .6rem}.vitals{margin:0;padding:.03rem 0;border:0}.patient-foot{grid-column:1/-1}.step{padding:.38rem .15rem;align-items:center;text-align:center}.step strong{font-size:.73rem}.step-num{width:25px;height:25px}.intro{align-items:flex-start;flex-direction:column;gap:.55rem;padding:1.2rem 0 .95rem}.mast-inner{min-height:56px;gap:.35rem}.mast-actions{gap:0}.mast .quiet{font-size:.77rem;padding:.38rem}.reset span{display:none}.brand{font-size:1.07rem;gap:.35rem}.brand-mark{width:28px;height:28px}.bench-head{padding:.7rem .8rem}.bench-status{padding:.5rem .7rem}.marker{width:34px;height:34px}.page-footer{align-items:flex-start;flex-direction:column}.page-footer .text-btn{padding-left:0}}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}.tray-link{white-space:normal;padding-inline:0;text-align:left;margin-top:.45rem}.tray-diagram{height:160px;position:relative;background:#0b2132;border-radius:8px;overflow:hidden}.tray-rest{background:#26475b;position:absolute;left:13%;top:64%;height:12%;width:35%;border-radius:5px;box-shadow:150px 24px #26475b}.tray-piece{position:absolute;left:18%;top:35%;width:105px;height:64px;border:15px solid #bcd5df;border-left:0;border-bottom:0;border-radius:0 65px 0 0}.tray-piece:before{content:"";position:absolute;left:-5px;top:-23px;width:9px;height:32px;background:#e4eff4;border-radius:4px}.tray-piece i{display:block;position:absolute;left:0;top:-10px;width:100px;height:61px;border:5px solid #f1f8f9;border-left:0;border-bottom:0;border-radius:0 65px 0 0}.tray-diagram[data-outer="tray"] .tray-piece{left:57%;top:50%}.tray-diagram[data-insert="none"] i{display:none}.tray-diagram[data-insert="obturator"] i{border-color:#ffba77}.tray-diagram[data-insert="obturator"] i::after{content:"";position:absolute;right:-6px;bottom:-5px;height:14px;width:7px;border-radius:5px;background:#ffba77}.tray-states{display:grid;gap:.1rem;margin:.65rem 0;font-size:.9rem}.tray-states span{color:var(--muted)}.tray-controls{display:flex;flex-wrap:wrap;gap:.4rem}
+.workbench-jump{display:none}
+@media(max-width:650px){.workbench-jump{display:inline-block;font-size:.875rem;font-weight:650;margin-bottom:.15rem}.bench-status .workbench-jump{color:#b8f1e1;margin:.2rem 0 .1rem;width:100%}}
+.demo-toggle{border:1px solid #bdd2de;background:#edf4f7;color:#154760;white-space:nowrap}
+.demo-toggle[aria-pressed="true"]{background:#154c6c;color:white;border-color:#154c6c}
+.demo-guide{margin:.67rem 0 .78rem;padding:.58rem .72rem;border:1px solid #d5aa78;border-left:4px solid #a35418;border-radius:7px;background:#fff3df;color:#4b2c15}
+.demo-guide h3{margin:0;font-size:.85rem;color:#673b1a}
+.activity .demo-guide p{margin:.18rem 0 0;color:inherit;font-size:.91rem}
+[data-demo-target="true"]{position:relative;box-shadow:0 0 0 2px #97410e,0 0 0 5px #ffcc7e72}
+[data-demo-target="true"]::before{content:"";position:absolute;z-index:1;inset-inline-start:-17px;top:50%;width:14px;height:17px;background:#97410e;clip-path:polygon(0 28%,49% 28%,49% 0,100% 50%,49% 100%,49% 72%,0 72%);transform:translateY(-50%);pointer-events:none}
+@media(max-width:395px){.mast-inner{flex-wrap:wrap;gap:.22rem;padding-block:.43rem}.mast-actions{gap:.22rem}.mast .quiet{min-height:33px}}
+.drawing canvas{cursor:grab;touch-action:none}.drawing canvas:active{cursor:grabbing}.drawing canvas:focus-visible{outline-offset:-4px;outline-color:#ffcb83}
+.view-tools{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.4rem .7rem;padding:.42rem .85rem .6rem;background:#0d2536;border-top:1px solid #294456;color:#c3d6e1;font-size:.78rem}
+.view-buttons{display:flex;gap:.28rem;flex-wrap:wrap}.view-buttons button{min-width:34px;min-height:33px;line-height:1.1;padding:.2rem .45rem;border:1px solid #49687a;border-radius:5px;background:#19394e;color:#edf7fb;font-weight:650}.view-buttons button:hover{background:#24516d}.view-buttons button:focus-visible{outline-color:#ffcb83}
+.marker{width:42px;height:42px;box-shadow:0 0 0 3px #0b2032}.marker[aria-pressed="true"]{box-shadow:0 0 0 3px #0b2032,0 0 0 5px #ffd291}
+@media(max-width:480px){.marker{width:35px;height:35px}.view-buttons button{min-height:36px}}
+@media(min-width:651px) and (min-height:740px){.bench{position:sticky;top:.55rem}}
+@media(forced-colors:active){[data-demo-target="true"]{outline:3px solid Highlight}[data-demo-target="true"]::before{forced-color-adjust:none;background:Highlight}}
+.theme-switch{display:inline-flex;flex:none;gap:2px;padding:2px;margin-inline-start:.24rem;border:1px solid var(--line);border-radius:8px;background:var(--ground)}
+.theme-switch button{border:1px solid transparent;border-radius:5px;background:transparent;color:var(--muted);padding:.3rem .5rem;min-height:32px;font-size:.8125rem;font-weight:650}
+.theme-switch button:hover{color:var(--ink)}
+.theme-switch button[aria-pressed="true"]{background:var(--white);border-color:var(--line);color:var(--ink);box-shadow:0 1px 2px #0b21321f}
+@media(max-width:600px){.mast-inner{flex-wrap:wrap;gap:.32rem;padding-block:.45rem}.mast-actions{flex-wrap:wrap;gap:.22rem}}
+
+:root[data-theme="dark"]{color-scheme:dark;--ink:#edf5fa;--muted:#b1c4d2;--ground:#0d1721;--line:#344b5e;--white:#172734;--blue:#226485}
+[data-theme="dark"] .panel,[data-theme="dark"] dialog{background:var(--white)}
+[data-theme="dark"] .skip{background:var(--white)}
+[data-theme="dark"] a,[data-theme="dark"] .text-btn{color:#a1daf4}
+[data-theme="dark"] button:focus-visible,[data-theme="dark"] a:focus-visible{outline-color:#9dddf4}
+[data-theme="dark"] .quiet:hover,[data-theme="dark"] .text-btn:hover,[data-theme="dark"] .step:hover{background:#213a4d}
+[data-theme="dark"] .intro p span,[data-theme="dark"] .page-footer{color:var(--muted)}
+[data-theme="dark"] .tag{border-color:#705139;background:#392b24;color:#ffd6ab}
+[data-theme="dark"] .tag span{background:#efa766}
+[data-theme="dark"] .demo-toggle{background:#213d50;border-color:#4a6880;color:#e3f4fc}
+[data-theme="dark"] .demo-toggle[aria-pressed="true"]{background:#24698b;border-color:#5294b4;color:white}
+[data-theme="dark"] .progress-track{background:#293d4e}
+[data-theme="dark"] .progress-track i{background:#77c7b8}
+[data-theme="dark"] .step[aria-current="step"]{background:#223e52;color:#f2f8fc}
+[data-theme="dark"] .step-num{background:#1a2b3a;border-color:#526e81;color:#c5d9e6}
+[data-theme="dark"] .step[aria-current="step"] .step-num{background:#31769a;border-color:#5c97b6;color:white}
+[data-theme="dark"] .step.done:not([aria-current]) .step-num{background:#214239;border-color:#4c8071;color:#a7ecdb}
+[data-theme="dark"] .initials{background:#274357;color:#c2e8fa}
+[data-theme="dark"] .vital.alert strong{color:#ffa69a}
+[data-theme="dark"] .bench{border-color:#456075}
+[data-theme="dark"] .choice,[data-theme="dark"] .secondary{background:#1d3040;border-color:#456278;color:var(--ink)}
+[data-theme="dark"] .choice:hover:not(:disabled),[data-theme="dark"] .secondary:hover{background:#29465d;border-color:#7191a7}
+[data-theme="dark"] .choice[aria-pressed="true"],[data-theme="dark"] .choice.is-done,[data-theme="dark"] .equipment.on{background:#213d39;border-color:#497a6d;color:#b7ecde}
+[data-theme="dark"] .choice:disabled:not(.is-done){background:#192936;border-color:#354957;color:#a2b5c5}
+[data-theme="dark"] .choice small,[data-theme="dark"] .objective-list li,[data-theme="dark"] .debrief{color:#bdd0db}
+[data-theme="dark"] .objective-list .checkmark{color:#95dfce}
+[data-theme="dark"] .primary{background:#286c90}
+[data-theme="dark"] .primary:hover:not(:disabled){background:#307ca2}
+[data-theme="dark"] .primary:disabled{background:#263949;color:#a9becb}
+[data-theme="dark"] .equipment{border-color:#3b566a}
+[data-theme="dark"] .feedback{background:#213f53;color:#dbf0fa;border-color:#78b5d3}
+[data-theme="dark"] .feedback[data-tone="warn"]{background:#442e21;color:#ffdeb7;border-color:#e79353}
+[data-theme="dark"] .feedback[data-tone="good"]{background:#1d3d36;color:#c6f4e6;border-color:#70c2af}
+[data-theme="dark"] .demo-guide{background:#402e24;border-color:#93633e;border-left-color:#ffc27f;color:#ffe2bf}
+[data-theme="dark"] .demo-guide h3{color:#ffd3a0}
+[data-theme="dark"] [data-demo-target="true"]{box-shadow:0 0 0 2px #ffba72,0 0 0 5px #ffba7242}
+[data-theme="dark"] [data-demo-target="true"]::before{background:#ffba72}
+@media(forced-colors:active){.theme-switch button[aria-pressed="true"]{outline:1px solid Highlight}[data-theme="dark"] [data-demo-target="true"]::before{background:Highlight}}
+</style>
+</head>
+<body>
+  <a class="skip" href="#workbench">Skip to the simulation</a>
+  <header class="mast">
+    <div class="mast-inner">
+      <div class="brand"><span class="brand-mark" aria-hidden="true">✚</span><span>Airway<span class="brand-light"> Lab</span></span></div>
+      <div class="mast-actions"><button class="quiet demo-toggle" id="demo" type="button" aria-pressed="false" aria-controls="demo-guide">Demo guide</button><button class="quiet" id="read" type="button" aria-pressed="false">◖ &nbsp;Read aloud</button><button class="quiet" id="sources" type="button">References</button><button class="quiet reset" id="reset" type="button" aria-label="Reset case">↻ <span>Reset</span></button><div class="theme-switch" role="group" aria-label="Colour theme"><button type="button" id="theme-light" aria-pressed="true">Light</button><button type="button" id="theme-dark" aria-pressed="false">Dark</button></div></div>
+    </div>
+  </header>
+  <main class="frame">
+    <div class="intro"><div><h1>Tracheostomy simulation</h1><p>Adult acute care <span aria-hidden="true">/</span> Ontario nursing skills lab</p></div><div class="tag"><span></span> Simulation only</div></div>
+    <div class="layout">
+      <aside class="case-column" aria-label="Case and progress">
+        <section class="panel journey"><div class="rail-title"><h2>Learning path</h2><span id="progress"></span></div><div class="progress-track" aria-hidden="true"><i id="progress-bar"></i></div><nav aria-label="Learning path" id="steps"></nav></section>
+        <section class="panel patient" id="patient" aria-labelledby="patient-name"><div class="case-heading"><span class="initials" aria-hidden="true">AC</span><div><h2 id="patient-name">Alex Chen</h2><p>58 years · Simulated patient</p></div></div><div class="vitals" id="vitals"></div><p class="patient-foot" id="patient-foot"></p></section>
+      </aside>
+      <section class="bench" id="workbench" aria-labelledby="bench-title" tabindex="-1">
+        <div class="bench-head"><div><h2 id="bench-title">Airway workbench</h2><p>Adult cuffed, dual-cannula tube</p></div><span id="view-label">3D cutaway</span></div>
+        <div class="drawing" id="drawing"><canvas id="airway" width="1240" height="1000" role="img" tabindex="0" aria-label="Rotatable cutaway of a patient’s head, neck and tracheostomy. The equipment state is described below." aria-describedby="orbit-help"></canvas><div id="markers" class="markers"></div></div>
+        <div class="view-tools" id="view-tools" role="group" aria-label="Model controls"><span id="orbit-help">Drag to rotate. Use the buttons or arrow keys to adjust the view.</span><div class="view-buttons"><button type="button" data-view="left" aria-label="Rotate model left" title="Rotate left">⟲</button><button type="button" data-view="right" aria-label="Rotate model right" title="Rotate right">⟳</button><button type="button" data-view="in" aria-label="Zoom in on the tracheostomy" title="Zoom in">+</button><button type="button" data-view="out" aria-label="Zoom out of the tracheostomy" title="Zoom out">−</button><button type="button" data-view="reset">Reset view</button></div></div>
+        <div class="bench-status" id="bench-status"></div>
+      </section>
+      <section class="panel activity" id="activity" aria-labelledby="activity-heading" tabindex="-1">
+        <div id="activity-content"></div>
+        <div class="sr" id="demo-announcement" role="status" aria-atomic="true"></div>
+        <div class="feedback" id="feedback" role="status" aria-atomic="true"></div>
+        <div class="activity-footer" id="activity-footer"></div>
+      </section>
+    </div>
+    <footer class="page-footer"><span>For instructor-led practice. Follow local policy and supervision in clinical placements.</span><button class="text-btn" data-action="sources">Clinical references</button></footer>
+  </main>
+  <dialog id="reference-dialog" aria-labelledby="reference-title"><div class="dialog-head"><h2 id="reference-title">Clinical references</h2><button class="quiet" data-close="reference-dialog" aria-label="Close references">✕</button></div><div class="dialog-body" id="reference-content"></div></dialog>
+  <dialog id="reset-dialog" aria-labelledby="reset-title"><div class="dialog-head"><h2 id="reset-title">Reset this case?</h2><button class="quiet" data-close="reset-dialog" aria-label="Close reset dialog">✕</button></div><div class="dialog-body"><p>Your scores and equipment changes will be cleared.</p><div class="dialog-buttons"><button class="secondary" data-close="reset-dialog">Keep playing</button><button class="primary" id="confirm-reset">Reset case</button></div></div></dialog>
+  <dialog id="tray-dialog" aria-labelledby="tray-title"><div class="dialog-head"><h2 id="tray-title">Off-patient tube trainer</h2><button class="quiet" data-close="tray-dialog" aria-label="Close off-patient trainer">✕</button></div><div class="dialog-body" id="tray-copy"><p>Handle the whole tube and compare the inner cannula with the obturator on the equipment stand.</p><div class="tray-diagram" id="tray-diagram" aria-hidden="true"><span class="tray-rest"></span><span class="tray-piece"><i></i></span></div><div class="tray-states" role="status"><strong id="tray-tube"></strong><span id="tray-insert"></span></div><div class="tray-controls"><button class="secondary" id="tray-outer" data-action="tray-part" data-val="outer"></button><button class="secondary" id="tray-inner" data-action="tray-part" data-val="inner"></button><button class="secondary" id="tray-obturator" data-action="tray-part" data-val="obturator"></button></div><div class="feedback" id="tray-feedback" role="status" aria-atomic="true"></div></div></dialog>
+  <script>const lessons = [
+  ["Assess","Read the patient"],
+  ["Label","Name the parts"],
+  ["Care","Change equipment"],
+  ["Respond","Recognize distress"],
+  ["Debrief","Review your decisions"]
+];
+
+const assessment = [
+  ["breathing","Breathing and oxygenation","Respiratory rate is 18/min, SpO₂ 96% on room air through an HME, and breathing looks unlaboured. Assess work of breathing and airflow as well as the monitor."],
+  ["airway","Tube and secretion check","The tube is centred and secure, with a clean inner cannula in place and a small amount of thin secretion. Check airflow, cough and secretion burden. Suction when clinically indicated and in line with the care plan and your role."],
+  ["skin","Stoma, skin and ties","The dressing is dry and ties are secure. Look for redness, swelling, drainage, bleeding, skin injury or a displaced tube."],
+  ["readiness","Orders, supervision and bedside kit","Confirm the care plan and your role with the preceptor. Check working suction, oxygen, emergency airway equipment and spare tubes of the same size and one size smaller per unit protocol."],
+  ["person","Ask about comfort and communication","Alex points to the communication board: “I want to be able to talk to my daughter.” Agree on a yes/no signal and a stop signal. Ask about comfort and preferences before touching equipment."],
+  ["oral","Check oral care and swallowing plan","Alex asks for mouth care. Check the mouth and oral care plan, ask what support Alex wants, and confirm the swallowing plan before offering food or drink."]
+];
+
+const anatomy = [
+  ["stoma","Stoma","The opening from the skin into the trachea. Assess the surrounding skin and look for drainage, bleeding or irritation."],
+  ["flange","Neck flange","The plate lies at the neck and provides anchor points for the securement ties."],
+  ["ties","Trach ties","The ties secure the flange and help prevent accidental decannulation."],
+  ["outer","Outer cannula","The curved tube sits in the trachea and maintains the airway. The patient scenario keeps this tube in place during routine care."],
+  ["inner","Inner cannula","The removable liner fits inside the outer tube. Replacement or cleaning depends on the device and local protocol."],
+  ["cuff","Inflatable cuff","An inflated cuff can form a seal inside the trachea. A speaking valve requires full deflation and a confirmed route for exhalation."],
+  ["pilot","Pilot balloon","This connects to the cuff inflation line. A cuff manometer and the care plan guide pressure checks."],
+];
+
+const objectives = [
+  ["inner","Replace the inner cannula"],
+  ["dressing","Inspect the stoma and replace the dressing"],
+  ["ties","Replace ties with a trained helper"],
+  ["oxygen","Apply and remove humidified oxygen"],
+  ["neb","Set up and finish nebulization"],
+  ["valve","Run and finish a supervised speaking-valve trial"]
+];
+
+const equipment = [
+  ["inner","Inner cannula","insert","remove"],
+  ["dressing","Stoma dressing","Apply","Remove"],
+  ["ties","Trach ties","Secure new","Unfasten"],
+  ["hme","Heat-moisture exchanger","Attach","Remove"],
+  ["oxygen","Humidified oxygen mask","Apply","Remove"],
+  ["neb","Nebulizer with trach mask","Apply","Finish"],
+  ["valve","One-way speaking valve","Attach","Finish trial"]
+];
+
+const responseRounds = [
+  {
+    prompt:"Alex is suddenly working hard to breathe. SpO₂ is 86%, RR 32/min, and airflow at the tube is reduced. What do you do immediately?",
+    choices:[
+      ["Start a nebulizer and wait for improvement.","A possible obstruction needs an urgent airway response. Call for help and support oxygenation immediately."],
+      ["Call the emergency team, assess breathing and apply emergency oxygen to face and tracheostomy per protocol.","Correct. Call for airway help and support oxygenation while assessing breathing. In this case the patient has a tracheostomy and a potentially patent upper airway."],
+      ["Replace the outer tube by yourself.","Escalate immediately and follow the tracheostomy emergency algorithm. An unassisted tube change can cost time and worsen the airway problem."]
+    ], correct:1
+  },
+  {
+    prompt:"The team is responding. Alex is breathing, but airflow remains poor. A heat-moisture exchanger and inner cannula are in place. What helps check for obstruction?",
+    choices:[
+      ["Remove the HME and check the inner cannula with the team as directed by the emergency algorithm.","The team removes the HME and the obstructed inner cannula. Airflow improves. Continue with the team’s airway and oxygenation plan."],
+      ["Attach the speaking valve to test airflow.","A speaking valve adds resistance to exhalation if there is no patent route. It has no role as an emergency patency test."],
+      ["Unfasten the ties to get a closer look.","Keep the tube secure. Follow the airway algorithm and check for a removable obstruction with trained help."]
+    ], correct:0
+  },
+  {
+    prompt:"Airflow has improved after the obstructed liner was removed. The team is managing the airway. What comes next?",
+    choices:[
+      ["Leave Alex to look for supplies.","Stay with Alex, reassess breathing and oxygenation, and communicate the response to the team."],
+      ["Fit the speaking valve now that the saturation has improved.","A speaking-valve trial requires separate assessment, a confirmed exhalation route and an agreed plan."],
+      ["Reassess breathing and SpO₂, report the response, and continue the team’s airway plan.","Correct. Keep reassessing. Document the cues, actions, response and escalation. If airflow stays poor or a suction catheter cannot pass, tell the team immediately and continue the emergency algorithm."]
+    ], correct:2
+  }
+];
+
+const references = [
+  ["CNO · Scope of Practice","https://cno.org/Assets/CNO/Documents/Standard-and-Learning/Practice-Standards/49041-scope-of-practice.pdf","Authority, context and competence for RNs and RPNs. The linked standard is in effect for the December 2026 case."],
+  ["CNO · Supporting Learners","https://www.cno.org/standards-learning/practice-support/practice-support-faqs/supporting-learners","Appropriate supervision and feedback in clinical learning."],
+  ["RNAO · People-Centred Care","https://rnao.ca/bpg/guidelines/people-centred-care","Therapeutic relationships, shared decisions and care planning around the person’s goals."],
+  ["RNAO · Oral Health","https://rnao.ca/bpg/guidelines/oral-health-supporting-adults-who-require-assistance","Assessment and person-centred oral care for adults who need assistance."],
+  ["Intensive Care NSW · Adult acute-care tracheostomy","https://aci.health.nsw.gov.au/networks/icnsw/clinicians/acute-tracheostomy","Adult assessment, securement, bedside equipment, routine care and emergencies. Apply local Ontario policies in placement."],
+  ["NTSP · Speaking valve trials","https://tracheostomy.org.uk/healthcare-staff/vocalisation/speaking-valve-trials","Cuff deflation, adequate upper-airway patency and supervised trials."],
+  ["NTSP · Humidification and basic care","https://tracheostomy.org.uk/healthcare-staff/basic-care/humidification","Humidification and secretion management."],
+  ["NTSP · Principles of Care","https://tracheostomy.org.uk/storage/files/Principles%20of%20Care%20for%20Adults%20living%20with%20a%20tracheostomy%20within%20a%20community%20setting.pdf#page=24","Nebulizer interfaces and removal of a one-way speaking valve before nebulization."],
+  ["NTSP · Emergency algorithms","https://tracheostomy.org.uk/healthcare-staff/emergency-care/emergency-tracheostomy-laryngectomy","Adult emergency algorithms for tracheostomy and laryngectomy. The fictional patient has a tracheostomy."]
+];
+</script>
+  <script>const canvas = document.getElementById("airway");
+const ctx = canvas.getContext("2d");
+const density = (canvas.width || 620)/620;
+const points = [
+  {x:54,y:242,id:"stoma",anchor:[234,322,13]},
+  {x:54,y:333,id:"flange",anchor:[217,352,27]},
+  {x:568,y:308,id:"ties",anchor:[364,349,12]},
+  {x:568,y:390,id:"outer",anchor:[336,431,5]},
+  {x:568,y:226,id:"inner",anchor:[313,351,1]},
+  {x:568,y:460,id:"cuff",anchor:[343,404,13]},
+  {x:54,y:421,id:"pilot",anchor:[156,391,20]}
+];
+
+const face = new Path2D("M410 486 Q399 454 388 430 Q381 393 375 361 Q360 314 370 266 Q393 233 410 207 Q433 134 392 76 Q361 32 303 29 Q237 25 201 68 Q177 98 178 135 Q170 146 150 175 Q144 186 157 190 L175 193 Q172 199 171 208 Q167 214 177 218 Q168 223 175 230 Q174 243 181 259 Q188 274 212 272 L243 266 Q252 288 248 306 Q244 333 229 354 Q213 390 207 434 Q198 459 176 487 Z");
+const airwayCavity = new Path2D("M176 184 Q192 177 209 165 Q250 141 288 152 Q322 157 330 180 Q331 196 325 219 L326 259 Q327 285 327 294 Q334 315 338 335 L345 478 L309 478 L306 335 Q303 310 303 294 Q299 271 293 254 Q272 232 268 212 Q257 200 209 195 L175 193 Z");
+
+// The cut wall is drawn in its own plane. Mesh vertices extend away from that plane.
+const headSections = [
+  [29,290,315,10],[43,232,351,34],[68,201,385,52],[98,184,405,65],
+  [135,178,420,70],[175,150,421,70],[190,160,417,67],[214,172,406,61],
+  [244,178,386,53],[268,239,370,47],[305,249,367,39],[335,237,370,41],
+  [360,225,375,43],[395,215,381,46],[430,208,388,51],[458,198,399,57],
+  [486,176,410,67]
+];
+const materials = {
+  skin:[173,106,87], outer:[143,183,201], inner:[204,231,238], cuff:[102,176,181],
+  ties:[70,127,141], dressing:[224,220,191], flange:[174,210,220], pilot:[136,195,214],
+  hme:[164,192,183], valve:[153,114,191], oxygen:[77,147,153]
+};
+const tubeLine = [
+  [207,327,0],[236,328,0],[270,329,0],[286,331,0],[302,336,0],
+  [315,346,0],[323,362,0],[327,380,0],[327,402,0],[327,420,0],[327,430,0]
+];
+const camera = {yaw:-.36,pitch:-.075,zoom:1};
+let previousFigure = null;
+let hoveredPoint = -1;
+
+function clamp(value,min,max) {
+  return Math.max(min,Math.min(max,value));
+}
+
+function makeProjector(labeling) {
+  const zoom = camera.zoom * (labeling ? 1.30 : 1.06);
+  const close = clamp((zoom - 1) * .91,0,1);
+  const cx = 302 - 38*close;
+  const cy = 251 + 106*close;
+  const yaw = Math.cos(camera.yaw);
+  const side = Math.sin(camera.yaw);
+  const pitch = Math.cos(camera.pitch);
+  const tilt = Math.sin(camera.pitch);
+  return ([x,y,z]) => {
+    const horizontal = (x-cx)*yaw + z*side;
+    const depth = z*yaw - (x-cx)*side;
+    return [310 + zoom*horizontal,246 + zoom*((y-cy)*pitch-depth*tilt),depth*pitch + (y-cy)*tilt];
+  };
+}
+
+function shade(rgb, light) {
+  return `rgb(${rgb.map(channel => Math.round(clamp(channel*light,0,255))).join(",")})`;
+}
+
+function polygon(vertices, fill) {
+  ctx.beginPath();
+  ctx.moveTo(vertices[0][0],vertices[0][1]);
+  for (const [x,y] of vertices.slice(1)) ctx.lineTo(x,y);
+  ctx.closePath();
+  ctx.fillStyle = fill;
+  ctx.fill();
+  ctx.strokeStyle = fill;
+  ctx.lineWidth = .65;
+  ctx.stroke();
+}
+
+function meshFace(faces, vertices, material, project) {
+  const p = vertices.map(project);
+  const [a,b,c] = p;
+  const n = [
+    (b[1]-a[1])*(c[2]-a[2])-(b[2]-a[2])*(c[1]-a[1]),
+    (b[2]-a[2])*(c[0]-a[0])-(b[0]-a[0])*(c[2]-a[2]),
+    (b[0]-a[0])*(c[1]-a[1])-(b[1]-a[1])*(c[0]-a[0])
+  ];
+  const magnitude = Math.hypot(...n) || 1;
+  const front = n[2] >= 0 ? 1 : -1;
+  const light = .63 + .48*Math.max(0,front*(-.43*n[0]-.46*n[1]+.77*n[2])/magnitude);
+  faces.push({vertices:p,fill:shade(material,light),depth:p.reduce((sum,v)=>sum+v[2],0)/p.length});
+}
+
+function drawMesh(faces) {
+  faces.sort((a,b)=>a.depth-b.depth);
+  for (const face of faces) polygon(face.vertices,face.fill);
+}
+
+function connectRings(rings,material,project,faces) {
+  for (let row=1;row<rings.length;row++) {
+    for (let col=1;col<rings[row].length;col++) {
+      meshFace(faces,[rings[row-1][col-1],rings[row-1][col],rings[row][col],rings[row][col-1]],material,project);
+    }
+  }
+}
+
+function drawHeadVolume(project) {
+  const shell = headSections.map(([y,front,back,depth]) => Array.from({length:25},(_,i)=>{
+    const angle = i*Math.PI/24;
+    return [(front+back)/2 + (back-front)/2*Math.cos(angle),y,-depth*Math.sin(angle)];
+  }));
+  const faces = [];
+  connectRings(shell,materials.skin,project,faces);
+  drawMesh(faces);
+}
+
+function stamp(d, fill, stroke, width = 1) {
+  const shape = typeof d === "string" ? new Path2D(d) : d;
+  if (fill) {
+    ctx.fillStyle = fill;
+    ctx.fill(shape);
+  }
+  if (stroke) {
+    ctx.strokeStyle = stroke;
+    ctx.lineWidth = width;
+    ctx.stroke(shape);
+  }
+}
+
+function disc(x,y,rx,ry,fill,stroke,width = 1) {
+  ctx.beginPath();
+  ctx.ellipse(x,y,rx,ry,0,0,Math.PI*2);
+  ctx.fillStyle = fill;
+  ctx.fill();
+  if (stroke) {
+    ctx.strokeStyle = stroke;
+    ctx.lineWidth = width;
+    ctx.stroke();
+  }
+}
+
+function drawSection(project,state) {
+  const [x,y] = project([0,0,0]);
+  const [a,b] = project([1,0,0]);
+  const [c,d] = project([0,1,0]);
+  ctx.save();
+  ctx.setTransform((a-x)*density,(b-y)*density,(c-x)*density,(d-y)*density,x*density,y*density);
+  const skin = ctx.createLinearGradient(151,80,407,478);
+  skin.addColorStop(0,"#dfb092");
+  skin.addColorStop(.48,"#c88973");
+  skin.addColorStop(1,"#995d59");
+  stamp(face,skin,"#e1ac90",2.8);
+  stamp("M319 143 Q344 155 350 182 Q354 209 345 246 Q339 284 352 337 L365 480 L294 480 L293 342 Q286 304 287 285 Q282 264 270 247 L250 219 L269 188 Z","#e9ae9a","#efbba7",2);
+  const cavity = ctx.createLinearGradient(172,167,352,446);
+  cavity.addColorStop(0,"#593640");
+  cavity.addColorStop(.7,"#754653");
+  cavity.addColorStop(1,"#522c3b");
+  stamp(airwayCavity,cavity,"#a45f66",2.1);
+  stamp("M176 216 Q204 197 236 207 Q259 212 281 237 Q258 229 229 224 L177 224 Z","#a45866","#e89a93",1.8);
+  stamp("M205 174 Q244 154 279 158 Q311 160 321 175 M189 242 Q219 249 249 239 M300 248 l18 -5 M301 263 l19 -5",null,"#e5a293",2.8);
+  stamp("M328 204 Q339 253 333 287 M351 267 Q355 303 367 338",null,"#ae6d67",1.4);
+  for (let y=312;y<476;y+=12) {
+    const side = y>356 ? 3 : 0;
+    stamp(`M${298+side} ${y} q4 4 8 0 M${338+side} ${y} q4 4 10 0`,null,"#f2c1ae",3.3);
+  }
+  if (state.dressing) {
+    stamp("M236 302 Q214 304 211 329 L209 355 Q213 370 230 370 L244 357 L254 310 Z","#e4dbbe","#f7edd2",2);
+    for(let y=313;y<356;y+=6) stamp(`M217 ${y} l18 9`,null,"#a5a08d",.9);
+  }
+  disc(235,327,11,16,"#813c4d","#f4a794",2.7);
+  if (!state.inner) {
+    stamp("M489 407 h36 q26 0 26 25 v28",null,"#618ba3",17);
+    stamp("M489 407 h36 q26 0 26 25 v28",null,"#d0edf1",9);
+    stamp("M489 407 h36 q26 0 26 25 v28",null,"#143e54",3);
+  }
+  ctx.restore();
+}
+
+function tubing(line,radius,material,project,faces,start = 0,span = 2*Math.PI,steps = 22) {
+  const rings = line.map(([x,y,z],index)=>{
+    const a=line[Math.max(0,index-1)], b=line[Math.min(line.length-1,index+1)];
+    const length=Math.hypot(b[0]-a[0],b[1]-a[1]) || 1;
+    const nx=-(b[1]-a[1])/length, ny=(b[0]-a[0])/length;
+    const r=typeof radius === "number" ? radius : radius[index];
+    return Array.from({length:steps+1},(_,i)=>{
+      const angle=start+i*span/steps;
+      return [x+r*nx*Math.cos(angle),y+r*ny*Math.cos(angle),z+r*Math.sin(angle)];
+    });
+  });
+  connectRings(rings,material,project,faces);
+  return rings;
+}
+
+function endRim(outer,inner,colour,project,faces) {
+  for(let i=1;i<outer.length;i++) meshFace(faces,[outer[i-1],inner[i-1],inner[i],outer[i]],colour,project);
+}
+
+function drawEquipment(project,state) {
+  const rear = [];
+  if (state.ties) {
+    const strap = [[224,347,8],[254,356,31],[295,361,40],[331,358,35],[364,349,12],[379,341,-14]];
+    connectRings(strap.map(([x,y,z])=>[[x,y-7,z],[x,y+7,z],[x,y+8,z-2]]),materials.ties,project,rear);
+    const clasp = [[356,352,21],[372,345,7]];
+    connectRings(clasp.map(([x,y,z])=>[[x,y-9,z+2],[x,y+9,z+2]]),materials.flange,project,rear);
+  }
+  // The blue cuff wraps the distal tube. The back half of the cuff is exposed by the cut.
+  const cuffLine=[[327,383,0],[327,390,0],[327,399,0],[327,411,0],[327,419,0]];
+  tubing(cuffLine,state.cuff==="inflated" ? [13,19,22,20,13] : [12,14,15,14,12],materials.cuff,project,rear,0,-Math.PI*1.3);
+  drawMesh(rear);
+  const parts = [];
+  const outer = tubing(tubeLine,12,materials.outer,project,parts,0,-Math.PI,24);
+  const bore = tubing(tubeLine,9,[59,104,123],project,parts,0,-Math.PI,24);
+  endRim(outer.at(-1),bore.at(-1),[182,217,226],project,parts);
+  if (state.inner) {
+    const liner = tubing(tubeLine,8,materials.inner,project,parts,0,-Math.PI,24);
+    const lumen = tubing(tubeLine,5,[34,71,90],project,parts,0,-Math.PI,24);
+    endRim(liner.at(-1),lumen.at(-1),[209,237,239],project,parts);
+    const lockLine=[[198,327,0],[204,327,0],[214,327,0]];
+    const collar=tubing(lockLine,[12,13,11],materials.inner,project,parts);
+    const opening=tubing(lockLine,7,[35,65,80],project,parts);
+    endRim(collar[0],opening[0],materials.flange,project,parts);
+  }
+  const flange = [[214,320,6],[215,331,26],[216,343,31],[217,353,27],[218,361,18]];
+  connectRings(flange.map(([x,y,z])=>[[x-2,y,-z*.45],[x-3,y,3],[x,y,z],[x+3,y,z-1]]),materials.flange,project,parts);
+  tubing([[215,350,9],[205,371,15],[187,385,17],[172,391,19]],1.65,materials.pilot,project,parts,0,2*Math.PI,10);
+  tubing([[143,391,20],[149,391,20],[157,391,20],[166,391,20],[173,391,20]],[3,5,state.cuff==="inflated"?7:4,5,2],materials.pilot,project,parts);
+  if (["hme","valve"].includes(state.attachment) || state.emergencyHme) {
+    const valve = state.attachment==="valve";
+    const attachmentLine=[[159,327,0],[162,327,0],[183,327,0],[192,327,0],[199,327,0]];
+    const colour=valve?materials.valve:materials.hme;
+    const rings=tubing(attachmentLine,[12,16,16,12,11],colour,project,parts);
+    const hollow=tubing(attachmentLine,8,valve?[77,48,110]:[46,78,77],project,parts);
+    endRim(rings[0],hollow[0],colour,project,parts);
+  }
+  drawMesh(parts);
+  drawMask(project,state.attachment);
+}
+
+function polyline(vertices, colour, width) {
+  ctx.beginPath();
+  ctx.moveTo(vertices[0][0],vertices[0][1]);
+  for (const [x,y] of vertices.slice(1)) ctx.lineTo(x,y);
+  ctx.strokeStyle = colour;
+  ctx.lineWidth = width;
+  ctx.stroke();
+}
+
+function drawMask(project,attachment) {
+  if (!["oxygen","neb","emergency"].includes(attachment)) return;
+  const edge = [[214,312,-8],[195,305,23],[166,312,25],[151,328,22],[158,344,23],[191,352,22],[214,343,-8]].map(project);
+  polygon(edge,"rgba(104,191,194,.34)");
+  polyline(edge,"#97d9d3",2);
+  polyline([[152,337,22],[138,363,22],[127,398,19],[98,417,15],[75,420,15]].map(project),"#77c8be",4);
+  if (attachment==="neb") {
+    polygon([[124,360,23],[147,360,23],[142,381,23],[127,381,23]].map(project),"#91d5d8");
+    polyline([[127,375,24],[142,375,24]].map(project),"#e0fbff",2);
+  }
+  if (attachment==="emergency") {
+    const faceMask = [[140,178,20],[162,173,25],[187,198,30],[183,225,24],[157,233,22],[138,213,20],[140,178,20]].map(project);
+    polygon(faceMask,"rgba(104,191,194,.34)");
+    polyline(faceMask,"#97d9d3",2);
+    polyline([[142,215,22],[115,229,18],[98,257,15]].map(project),"#77c8be",3.5);
+  }
+}
+
+function ink(text,x,y,color="#b5d0dd",size=14) {
+  ctx.font=`650 ${size}px "Segoe UI", sans-serif`;
+  ctx.fillStyle=color;
+  ctx.fillText(text,x,y);
+}
+
+function drawLeaders(project,state) {
+  const lead = (point,index) => {
+    const [x,y]=project(point.anchor);
+    const selected=(hoveredPoint<0 ? state.selected : hoveredPoint)===index;
+    const tint=selected ? "#ffcb83" : state.solved.includes(point.id) ? "#a5e3d3" : "#a3c1d4";
+    const elbow=point.x < 310 ? point.x+47 : point.x-47;
+    const line=[[point.x,point.y],[elbow,point.y],[x,y]];
+    polyline(line,"#112b3e",selected?5.8:3.6);
+    polyline(line,tint,selected?2.7:1.35);
+    disc(x,y,selected?6:3.4,selected?6:3.4,tint,"#153449",1.4);
+    if(selected) {
+      ctx.beginPath();
+      ctx.arc(x,y,11,0,Math.PI*2);
+      ctx.strokeStyle=tint;
+      ctx.lineWidth=1.4;
+      ctx.stroke();
+    }
+  };
+  const active=hoveredPoint>=0 ? hoveredPoint : state.selected;
+  points.forEach((point,index)=>{if(index!==active) lead(point,index);});
+  if(points[active]) lead(points[active],active);
+}
+
+function drawFigure(state) {
+  previousFigure=state;
+  const project=makeProjector(state.stage===1);
+  ctx.setTransform(density,0,0,density,0,0);
+  const background=ctx.createLinearGradient(0,0,620,500);
+  background.addColorStop(0,"#18364a");
+  background.addColorStop(.48,"#10283b");
+  background.addColorStop(1,"#0b1e2d");
+  ctx.fillStyle=background;
+  ctx.fillRect(0,0,620,500);
+  ctx.lineCap="round";
+  ctx.lineJoin="round";
+  for(let x=16;x<620;x+=22) {
+    for(let y=16;y<500;y+=22) disc(x,y,.8,.8,"#294659");
+  }
+  drawHeadVolume(project);
+  drawSection(project,state);
+  drawEquipment(project,state);
+  if (state.stage===1) {
+    drawLeaders(project,state);
+  } else {
+    const devices={hme:"Heat-moisture exchanger",valve:"One-way speaking valve",oxygen:"Humidified oxygen",neb:"Nebulizer with trach mask",emergency:"Emergency oxygen",none:"No device attached"};
+    ink(devices[state.attachment],25,82,"#ffd09c",13);
+    const target=project([state.attachment==="none"?198:169,321,10]);
+    polyline([[28,94],[110,94],target],"#d0a77d",1.25);
+    disc(target[0],target[1],3,3,"#ffcf9d");
+    if(!state.inner) ink("Inner cannula out",442,475);
+  }
+  ink("3D cutaway",25,30,"#e8f2f6",16);
+  ink("Schematic · not to scale",25,51,"#a7c1ce",12);
+}
+
+function redrawFigure() {
+  if(previousFigure) drawFigure(previousFigure);
+}
+
+function changeView(command) {
+  if(command==="reset") Object.assign(camera,{yaw:-.36,pitch:-.075,zoom:1});
+  if(command==="left") camera.yaw=clamp(camera.yaw-.16,-.9,.88);
+  if(command==="right") camera.yaw=clamp(camera.yaw+.16,-.9,.88);
+  if(command==="up") camera.pitch=clamp(camera.pitch-.10,-.35,.35);
+  if(command==="down") camera.pitch=clamp(camera.pitch+.10,-.35,.35);
+  if(command==="in") camera.zoom=clamp(camera.zoom+.18,.84,1.64);
+  if(command==="out") camera.zoom=clamp(camera.zoom-.18,.84,1.64);
+  redrawFigure();
+}
+
+let lastPointer = null;
+canvas.addEventListener("pointerdown",event=>{
+  if(event.button!==0 || !event.isPrimary) return;
+  lastPointer=[event.pointerId,event.clientX,event.clientY];
+  canvas.setPointerCapture(event.pointerId);
+});
+canvas.addEventListener("pointermove",event=>{
+  if(!lastPointer || lastPointer[0]!==event.pointerId) return;
+  const [,x,y]=lastPointer;
+  lastPointer=[event.pointerId,event.clientX,event.clientY];
+  camera.yaw=clamp(camera.yaw+(event.clientX-x)*.008,-.9,.88);
+  camera.pitch=clamp(camera.pitch+(event.clientY-y)*.006,-.35,.35);
+  redrawFigure();
+});
+canvas.addEventListener("lostpointercapture",()=>{lastPointer=null;});
+canvas.addEventListener("keydown",event=>{
+  const keys={ArrowLeft:"left",ArrowRight:"right",ArrowUp:"up",ArrowDown:"down","+":"in","=":"in","-":"out",Home:"reset"};
+  if(!keys[event.key]) return;
+  event.preventDefault();
+  changeView(keys[event.key]);
+});
+document.getElementById("view-tools").addEventListener("click",event=>{
+  const button=event.target.closest("[data-view]");
+  if(button) changeView(button.dataset.view);
+});
+const markerLayer=document.getElementById("markers");
+const setMarkerFocus=event=>{
+  const marker=event.target.closest(".marker");
+  hoveredPoint=marker ? Number(marker.dataset.val) : -1;
+  redrawFigure();
+};
+const clearMarkerFocus=()=>{
+  if(hoveredPoint===-1) return;
+  hoveredPoint=-1;
+  redrawFigure();
+};
+markerLayer.addEventListener("pointerover",setMarkerFocus);
+markerLayer.addEventListener("pointerout",clearMarkerFocus);
+markerLayer.addEventListener("focusin",setMarkerFocus);
+markerLayer.addEventListener("focusout",clearMarkerFocus);
+</script>
+  <script>const byId = id => document.getElementById(id);
+const initialState = () => ({
+  stage:0, assessed:[], solved:[], selected:0, practised:[], done:[], mistakes:0,
+  inner:true, dressing:true, ties:true, cuff:"inflated", attachment:"hme", ready:false,
+  helper:false, cleared:false, round:0, progress:false
+});
+let state = initialState();
+let feedback = "";
+let tone = "";
+let narration = false;
+let demo = false;
+let tray = {outer:true, insert:"inner"};
+
+function message(copy, kind = "") {
+  feedback = copy;
+  tone = kind;
+}
+
+function complete(id) {
+  if (!state.practised.includes(id)) state.practised.push(id);
+}
+
+function updateCompletion() {
+  state.done = [
+    state.assessed.length === assessment.length,
+    state.solved.length === anatomy.length,
+    state.practised.length === objectives.length && state.attachment === "hme" && state.cuff === "inflated",
+    state.round === responseRounds.length && !state.progress
+  ];
+}
+
+function navigate(index) {
+  if (index === 3 && state.round === 0) state.progress = false;
+  state.stage = index;
+  message("");
+}
+
+function viewState() {
+  if (state.stage === 1) return {...initialState(), stage:1, selected:state.selected, solved:state.solved};
+  if (state.stage === 3) return {...initialState(), stage:3, inner:state.round < 2, attachment:state.round ? "emergency" : "hme", emergencyHme:state.round === 1};
+  return state;
+}
+
+function choice(action, value, title, {sub = "", disabled = false, pressed, done = false} = {}) {
+  return `<button type="button" class="choice${done ? " is-done" : ""}" data-action="${action}" data-val="${value}" ${disabled ? "disabled" : ""} ${pressed === undefined ? "" : `aria-pressed="${pressed}"`}><b>${title}</b>${sub ? `<small>${sub}</small>` : ""}</button>`;
+}
+
+function primary(action, text, disabled = false) {
+  return `<button class="primary" type="button" data-action="${action}" ${disabled ? "disabled" : ""}>${text}</button>`;
+}
+
+function heading(title, text) {
+  return `<h2 id="activity-heading" tabindex="-1">${title}</h2><p>${text}</p>
+    <section class="demo-guide" id="demo-guide" tabindex="-1" aria-labelledby="demo-title" hidden>
+      <h3 id="demo-title">Demo guide</h3><p id="demo-instruction"></p>
+    </section>`;
+}
+
+function demoEquipment(id, explanation = "") {
+  const [, name, apply, remove] = equipment.find(item => item[0] === id);
+  const on = id in state ? state[id] : state.attachment === id;
+  const label = on ? remove : apply;
+  const button = label[0].toUpperCase() + label.slice(1);
+  return {text:`Click “${button}” beside “${name}”. ${explanation}`.trim(), action:"tool", value:id};
+}
+
+function demoCareStep() {
+  const missing = skill => !state.practised.includes(skill);
+  if (!state.ready) return {text:"Click “Review care plan with preceptor” before changing equipment.", action:"plan"};
+  if (!state.ties) return demoEquipment("ties", "Your helper keeps the tube steady until the new ties are secure.");
+  if (!state.inner) return demoEquipment("inner", "Seat the prepared replacement liner.");
+  if (!state.dressing) return demoEquipment("dressing", "Read the stoma findings before replacing the dressing.");
+  if (["oxygen","neb","valve"].includes(state.attachment)) return demoEquipment(state.attachment, "Read the response in the feedback box.");
+  if (missing("inner")) {
+    if (state.attachment === "hme") return demoEquipment("hme", "This clears the connector for the inner cannula change.");
+    return demoEquipment("inner", "The next step will be to insert the prepared liner.");
+  }
+  if (missing("dressing")) return demoEquipment("dressing", "Look at the findings for the exposed stoma.");
+  if (missing("ties")) {
+    if (!state.helper) return {text:"Click “Get a trained helper for ties” so someone can hold the tube during the change.", action:"helper"};
+    if (state.attachment !== "hme") return demoEquipment("hme", "Restore baseline humidification before changing ties in this case.");
+    return demoEquipment("ties", "Your helper holds the tube while the old ties are off.");
+  }
+  if (missing("oxygen") || missing("neb")) {
+    if (state.attachment === "hme") return demoEquipment("hme", "This clears the connector for the planned treatment.");
+    return demoEquipment(missing("oxygen") ? "oxygen" : "neb", "These are separate practice treatments.");
+  }
+  if (missing("valve")) {
+    if (state.cuff === "inflated") return {text:"Click “Deflate cuff with preceptor and RT” to begin the supervised valve checks.", action:"cuff"};
+    if (!state.cleared) return {text:"Click “Check speaking-valve readiness with RT and SLP” to confirm Alex can breathe out through the upper airway.", action:"clearance"};
+    if (state.attachment === "hme") return demoEquipment("hme", "Clear the connector before applying the valve.");
+    return demoEquipment("valve", "Watch Alex’s breathing and tolerance during the trial.");
+  }
+  if (state.cuff !== "inflated") return {text:"Click “Restore cuff to baseline with team” after the valve is off.", action:"cuff"};
+  if (state.attachment !== "hme") return demoEquipment("hme", "This restores the baseline setup for this case.");
+  return {text:"All six Care skills are complete. Click “Start the distress scenario” to continue.", action:"next"};
+}
+
+function demoStep() {
+  switch (state.stage) {
+    case 0: {
+      const next = assessment.find(([id]) => !state.assessed.includes(id));
+      if (next) return {text:`Click “${next[1]}” and read the feedback. Open all ${assessment.length} checks to continue.`, action:"assess", value:next[0]};
+      return {text:"Every assessment check is open. Click “Continue to labeling”.", action:"next"};
+    }
+    case 1: {
+      if (state.done[1]) return {text:"All seven parts are identified. Click “Continue to equipment”.", action:"next"};
+      const id = points[state.selected].id;
+      if (state.solved.includes(id)) return {text:"Click “Next unlabeled part” to select the next marker.", action:"unlabeled"};
+      const [, part] = anatomy.find(item => item[0] === id);
+      return {text:`Follow the line for marker ${state.selected + 1}, then click “${part}” in the list.`, action:"answer", value:id};
+    }
+    case 2: return demoCareStep();
+    case 3: {
+      if (state.progress) {
+        const label = state.round < responseRounds.length ? "Next decision" : "Review outcome";
+        return {text:`Read the feedback, then click “${label}”.`, action:"advance-response"};
+      }
+      if (state.done[3]) return {text:"Read how Alex responded, then click “Continue to debrief”.", action:"next"};
+      const round = responseRounds[state.round];
+      return {text:`Click “${round.choices[round.correct][0]}” and read why it fits this case.`, action:"respond", value:round.correct};
+    }
+    default:
+      return {text:"This is the last page. Review your results and discuss the questions with your instructor. To start over, click “Reset” at the top and confirm “Reset case”.", action:"reset"};
+  }
+}
+
+function renderDemo() {
+  const headerReset = byId("reset");
+  delete headerReset.dataset.demoTarget;
+  const announcement = byId("demo-announcement");
+  if (!demo) {
+    announcement.textContent = "";
+    return;
+  }
+  const {text,action,value} = demoStep();
+  byId("demo-guide").hidden = false;
+  byId("demo-instruction").textContent = text;
+  if (announcement.textContent !== text) announcement.textContent = text;
+  const valueSelector = value === undefined ? "" : `[data-val="${value}"]`;
+  const target = action === "reset" ? headerReset : document.querySelector(`#activity [data-action="${action}"]${valueSelector}`);
+  if (target) target.dataset.demoTarget = "true";
+}
+
+function renderAssessment() {
+  const items = assessment.map(([id, title]) => {
+    const checked = state.assessed.includes(id);
+    return choice("assess", id, checked ? `✓ ${title}` : title, {pressed:checked});
+  }).join("");
+  return [
+    heading("Assess Alex", "Alex is awake on a surgical unit with an established tracheostomy and is breathing spontaneously. Check the patient and the bedside setup before changing anything.") + `<div class="checks assessment-grid">${items}</div>`,
+    primary("next", "Continue to labeling", !state.done[0])
+  ];
+}
+
+function renderLabels() {
+  const selected = points[state.selected].id;
+  const locked = state.solved.includes(selected);
+  const options = ["ties","pilot","stoma","inner","flange","cuff","outer"].map(id => {
+    const [, title] = anatomy.find(part => part[0] === id);
+    return choice("answer", id, title, {disabled:locked, done:locked && id === selected});
+  }).join("");
+  return [
+    heading("Label the tracheostomy", "Select a numbered marker on the cutaway, then choose the name of the part it points to.") +
+    '<a class="workbench-jump" href="#workbench">See the cutaway and markers</a>' +
+    `<h3>Marker ${state.selected + 1} · ${state.solved.length} of ${points.length} identified</h3><div class="choice-list">${options}</div>`,
+    state.done[1] ? primary("next","Continue to equipment") : locked ? primary("unlabeled","Next unlabeled part") : ""
+  ];
+}
+
+function renderCare() {
+  const targets = objectives.map(([id, text]) => `<li><span class="checkmark" aria-hidden="true">${state.practised.includes(id) ? "✓" : "○"}</span><span>${text}<span class="sr">${state.practised.includes(id) ? " completed" : " pending"}</span></span></li>`).join("");
+  const plan = state.ready
+    ? `<div class="choice-list">
+        ${choice("helper","",state.helper ? "✓ Trained helper at bedside" : "Get a trained helper for ties",{pressed:state.helper})}
+        ${choice("cuff","",state.cuff === "inflated" ? "Deflate cuff with preceptor and RT" : "Restore cuff to baseline with team",{pressed:state.cuff === "deflated"})}
+        ${choice("clearance","",state.cleared ? "✓ Breathing out through upper airway confirmed" : "Check speaking-valve readiness with RT and SLP",{pressed:state.cleared})}
+      </div>`
+    : choice("plan","","Review care plan with preceptor");
+  const tools = equipment.map(([id,title,apply,remove]) => {
+    const on = id in state ? state[id] : state.attachment === id;
+    const text = on ? remove : apply;
+    const draggable = !on ? 'draggable="true"' : "";
+    return `<div class="equipment${on ? " on" : ""}" data-tool="${id}" ${draggable}><strong>${title}${on ? '<span class="sr"> in place</span>' : ""}</strong><button class="secondary" type="button" data-action="tool" data-val="${id}" aria-label="${text} ${title.toLowerCase()}">${text[0].toUpperCase() + text.slice(1)}</button></div>`;
+  }).join("");
+  return [
+    heading("Practise routine care", "Use the buttons or drag equipment onto the workbench. This case uses a detachable inner cannula and a removable HME.") +
+    '<a class="workbench-jump" href="#workbench">See equipment on the patient</a>' +
+    `<ul class="objective-list">${targets}</ul>${plan}<div class="group-title"><h3>Equipment</h3><small>${state.practised.length} / ${objectives.length} skills</small></div>
+    <div class="equipment-list">${tools}</div>
+    <button class="text-btn tray-link" type="button" data-action="tray">Open off-patient tube trainer</button>
+    <p class="subtle">Finish by restoring the HME and the baseline cuff state with the team.</p>`,
+    primary("next","Start the distress scenario",!state.done[2])
+  ];
+}
+
+function renderResponse() {
+  if (state.round === responseRounds.length && !state.progress) return [
+    heading("Alex is improving", "After the team manages the obstruction, Alex’s respiratory rate is 21/min and SpO₂ is 95% on emergency oxygen. Keep monitoring and hand over the event using your unit’s process."),
+    primary("next","Continue to debrief")
+  ];
+  const index = state.progress ? state.round - 1 : state.round;
+  const round = responseRounds[index];
+  const options = round.choices.map(([title], i) => choice("respond",i,title,{disabled:state.progress,done:state.progress && i === round.correct})).join("");
+  return [
+    heading("Respond to distress", round.prompt) +
+    `<h3>Decision ${index + 1} of ${responseRounds.length}</h3><div class="choice-list">${options}</div>`,
+    state.progress ? primary("advance-response",state.round < responseRounds.length ? "Next decision" : "Review outcome") : ""
+  ];
+}
+
+function renderDebrief() {
+  const finished = state.done.filter(Boolean).length;
+  return [
+    heading("Debrief", `${finished} of 4 practice stages complete. Review the decisions below, or revisit any stage from the learning path.`) +
+    `<ul class="debrief">
+      <li><strong>Assessment</strong> · ${state.assessed.length} of ${assessment.length} checks opened</li>
+      <li><strong>Labeling</strong> · ${state.solved.length} of ${points.length} parts identified</li>
+      <li><strong>Routine care</strong> · ${state.practised.length} of ${objectives.length} activities finished</li>
+      <li><strong>Distress response</strong> · ${state.round} of ${responseRounds.length} decisions resolved</li>
+      <li><strong>Labeling and response retries</strong> · ${state.mistakes}</li>
+    </ul>
+    <h3>Discuss with your instructor</h3>
+    <ul class="debrief">
+      <li><strong>Authority.</strong> What order or directive and student authority would you confirm before suction, cuff management, or giving a nebulized medication?</li>
+      <li><strong>Context.</strong> Who needs to be at the bedside for a tie change or a speaking-valve trial? What supplies, unit policies and rescue resources are needed?</li>
+      <li><strong>Competence.</strong> Which actions can you safely do with supervision? When would you stop and ask the preceptor or respiratory therapist for help?</li>
+      <li><strong>People-centred care.</strong> How would you support Alex’s goal to speak? What communication option, mouth care and follow-up fit Alex’s preferences and care plan?</li>
+      <li><strong>Chart and report.</strong> Record tube and cuff status, oxygen or humidification, the stoma and secretions, actions, patient response and escalation.</li>
+    </ul>`,
+    primary("sources","Open clinical references")
+  ];
+}
+
+function render(focusHeading = false) {
+  const active = document.activeElement;
+  const focusQuery = active?.dataset.action ? `[data-action="${active.dataset.action}"][data-val="${active.dataset.val || ""}"]` : "";
+  updateCompletion();
+  const done = state.done.filter(Boolean).length;
+  byId("progress").textContent = `${done} / 4 complete`;
+  byId("progress-bar").style.width = `${done * 25}%`;
+  byId("steps").innerHTML = lessons.map(([name, detail],i) => `<button type="button" class="step${state.done[i] ? " done" : ""}" data-action="stage" data-val="${i}" ${state.stage === i ? 'aria-current="step"' : ""}><span class="step-num" aria-hidden="true">${state.done[i] ? "✓" : i + 1}</span><span><strong>${name}${state.done[i] ? '<span class="sr"> completed</span>' : ""}</strong><small>${detail}</small></span></button>`).join("");
+  const [content, footer] = [renderAssessment,renderLabels,renderCare,renderResponse,renderDebrief][state.stage]();
+  byId("activity-content").innerHTML = content;
+  byId("activity-footer").innerHTML = footer;
+  renderDemo();
+  const output = byId("feedback");
+  output.dataset.tone = tone;
+  if (output.textContent !== feedback) output.textContent = feedback;
+  const emergency = state.stage === 3;
+  const recovered = emergency && state.round >= 2;
+  const vitals = emergency ? recovered ? ["95%","21","100"] : ["86%","32","122"] : ["96%","18","84"];
+  const vitalNames = ["SpO₂","RR /min","HR bpm"];
+  byId("vitals").innerHTML = vitals.map((v,i) => `<div class="vital${emergency && !recovered ? " alert" : ""}"><small>${vitalNames[i]}</small><strong>${v}</strong></div>`).join("");
+  const figure = viewState();
+  byId("patient-foot").textContent = emergency ? recovered ? "Improving on emergency oxygen" : state.round ? "Airway team responding" : "Urgent change in breathing" : figure.attachment === "oxygen" ? "Planned humidified oxygen demonstration" : figure.attachment === "neb" ? "Planned nebulizer demonstration" : "Established tracheostomy · Spontaneous breathing";
+  byId("view-label").textContent = state.stage === 1 ? "Labeling close-up" : "3D cutaway";
+  const devices = {hme:"HME attached",valve:"Speaking valve attached",oxygen:"Humidified oxygen on",neb:"Nebulizer in use",emergency:"Emergency oxygen on",none:"Connector clear"};
+  byId("bench-status").innerHTML = [
+    [devices[figure.attachment], figure.attachment === "none" ? "warn" : "accent"],
+    ...(figure.emergencyHme ? [["HME still in place","warn"]] : []),
+    [figure.cuff === "inflated" ? "Cuff inflated" : "Cuff fully deflated",""],
+    [figure.inner ? "Inner cannula in" : "Inner cannula out",figure.inner ? "" : "warn"],
+    [figure.ties ? "Ties secure" : "Tube held by helper",figure.ties ? "" : "warn"],
+    [figure.dressing ? "Dressing on" : "Stoma exposed",figure.dressing ? "" : "warn"]
+  ].map(([text,style]) => `<span class="state-chip ${style}">${text}</span>`).join("") +
+    (state.stage === 1 || state.stage === 2 ? '<a class="workbench-jump" href="#activity">Back to the activity</a>' : "");
+  hoveredPoint = -1;
+  byId("markers").innerHTML = state.stage === 1 ? points.map((p,i) => {
+    const known = state.solved.includes(p.id);
+    const text = known ? `Marker ${i + 1}, ${anatomy.find(part => part[0] === p.id)[1]}` : `Marker ${i + 1}`;
+    return `<button type="button" class="marker${known ? " solved" : ""}" data-action="marker" data-val="${i}" aria-label="${text}" aria-pressed="${i === state.selected}" style="left:${100*p.x/620}%;top:${100*p.y/500}%">${i + 1}</button>`;
+  }).join("") : "";
+  drawFigure(figure);
+  if (focusHeading) byId("activity-heading").focus();
+  else if (focusQuery) {
+    const replacement = document.querySelector(focusQuery);
+    if (replacement && !replacement.disabled) replacement.focus({preventScroll:true});
+    else if (!active.isConnected) {
+      const next = byId("activity-footer").querySelector("button:enabled") || byId("activity-heading");
+      next.focus({preventScroll:true});
+    }
+  }
+}
+
+function changeTool(id, attachOnly) {
+  const tool = equipment.find(item => item[0] === id);
+  if (!tool) return;
+  if (!state.ready) return message("Review the care plan with your preceptor before handling equipment.", "warn");
+  const embedded = ["inner","dressing","ties"].includes(id);
+  const on = embedded ? state[id] : state.attachment === id;
+  if (attachOnly && on) return;
+  if (!state.ties && id !== "ties") return message("Secure the new ties while your helper holds the tube before moving to another task.","warn");
+  if (!state.inner && id !== "inner") return message("Insert the prepared replacement inner cannula before moving to another task.","warn");
+  if (!state.dressing && id !== "dressing") return message("Replace the clean dressing before moving to another task.","warn");
+  if (id === "ties") {
+    if (!state.helper) return message("Get a trained helper to continuously stabilize the tube while you change the ties.","warn");
+    if (state.attachment !== "hme") return message("Restore baseline humidification before practising the planned tie change.","warn");
+    state.ties = !on;
+    if (on) return message("Your helper holds the tube in position while you unfasten the old ties. Secure the new ties before your helper lets go.");
+    complete(id);
+    return message("New ties are secure. Confirm tube position and skin comfort with your helper.","good");
+  }
+  if (id === "dressing") {
+    if (state.attachment !== "hme" && state.attachment !== "none") return message("Finish the current treatment or speaking-valve trial before removing the dressing.","warn");
+    state.dressing = !on;
+    if (on) return message("The stoma and surrounding skin are exposed for inspection. Alex has no new redness, swelling or bleeding. Keep the tube secure and apply the prepared clean dressing.");
+    complete(id);
+    return message("Dressing replaced. Recheck the skin, securement and comfort, then document your findings.","good");
+  }
+  if (id === "inner") {
+    if (state.attachment !== "none") return message("Remove the connector device before changing the liner. Have a compatible clean replacement ready.","warn");
+    state.inner = !on;
+    if (on) return message("The old liner is out. Insert the prepared compatible liner promptly and confirm that it locks into place.");
+    complete(id);
+    return message("Clean inner cannula secured. Reassess airflow and restore the planned humidification or treatment.","good");
+  }
+  if (on) {
+    state.attachment = "none";
+    if (id !== "hme") complete(id);
+    const removeMessages = {
+      hme:"The HME is off. Proceed with the planned change and restore humidification when finished.",
+      oxygen:"The demonstration is complete. The preceptor confirms the return to the room-air baseline. Restore humidification.",
+      neb:"The ordered simulation treatment is finished. Reassess breathing and restore the planned humidification.",
+      valve:"Alex tolerated the brief supervised trial and said, ‘I’d like to call my daughter.’ Restore baseline care with the team."
+    };
+    return message(removeMessages[id],id === "hme" ? "" : "good");
+  }
+  if (state.attachment !== "none") return message("Remove the current interface first. This case uses one connector device at a time.","warn");
+  if (id === "valve" && state.cuff !== "deflated") return message("Blocked. An inflated cuff can prevent exhalation with a one-way valve. Work with your preceptor and respiratory therapist to confirm full deflation.","warn");
+  if (id === "valve" && !state.cleared) return message("Blocked. Ask the team to verify that Alex can breathe out through the upper airway and is ready for a supervised trial.","warn");
+  state.attachment = id;
+  const applyMessages = {
+    hme:"The heat-moisture exchanger is back in place for baseline humidification.",
+    oxygen:"Humidified oxygen is on through the trach mask for the planned practice trial. Check the ordered target and reassess breathing and oxygen saturation.",
+    neb:"The trach mask and nebulizer are in place for the ordered practice treatment. Monitor breathing and tolerance throughout.",
+    valve:"The valve lets air in through the tube and redirects exhaled air through the upper airway. Monitor breathing, oxygenation and comfort. Remove immediately if distress occurs."
+  };
+  return message(applyMessages[id],"good");
+}
+
+function changeCuff() {
+  if (!state.ties || !state.inner || !state.dressing) return message("Finish the current care task before changing cuff status.","warn");
+  if (state.attachment === "valve") return message("Blocked. Remove the speaking valve before any cuff inflation.","warn");
+  if (!["none","hme"].includes(state.attachment)) return message("Finish the current treatment before changing cuff status.","warn");
+  state.cuff = state.cuff === "inflated" ? "deflated" : "inflated";
+  state.cleared = false;
+  if (state.cuff === "inflated") return message("The preceptor and respiratory therapist restore the documented baseline cuff state and verify pressure according to the plan.","good");
+  return message("The team confirms full deflation. Have the team verify exhalation through the upper airway and assess readiness before attaching a valve.");
+}
+
+function handle(action,value) {
+  switch(action) {
+    case "stage": navigate(Number(value)); return true;
+    case "next": navigate(Math.min(state.stage + 1,4)); return true;
+    case "assess": {
+      if (!state.assessed.includes(value)) state.assessed.push(value);
+      message(assessment.find(item => item[0] === value)[2],"good");
+      break;
+    }
+    case "marker": {
+      state.selected = Number(value);
+      const id = points[state.selected].id;
+      message(state.solved.includes(id) ? anatomy.find(item => item[0] === id)[2] : "");
+      break;
+    }
+    case "unlabeled":
+      state.selected = points.findIndex(point => !state.solved.includes(point.id));
+      message("");
+      break;
+    case "answer": {
+      if (points[state.selected].id !== value) {
+        state.mistakes++;
+        message("Try again. Trace the leader line from the numbered marker to the part it points to.","warn");
+        break;
+      }
+      if (!state.solved.includes(value)) state.solved.push(value);
+      message(anatomy.find(item => item[0] === value)[2],"good");
+      break;
+    }
+    case "plan":
+      state.ready = true;
+      message("Your preceptor confirms this is supervised practice. Review the plan, indication, local policy and equipment before each change. Oxygen and nebulization are separate practice orders.","good");
+      break;
+    case "helper":
+      state.helper = true;
+      message("A trained second clinician is ready to hold the tube throughout the tie change.","good");
+      break;
+    case "cuff": changeCuff(); break;
+    case "clearance":
+      if (state.cuff !== "deflated") {
+        message("The team needs full cuff deflation before confirming this trial’s exhalation route.","warn");
+      } else if (!state.ties || !state.inner || !state.dressing || !["none","hme","valve"].includes(state.attachment)) {
+        message("Finish the current care task before the team checks valve readiness.","warn");
+      } else {
+        state.cleared = true;
+        message("Respiratory therapy and speech-language pathology confirm upper-airway airflow, secretion management, breathing stability and the trial plan. Alex agrees and chooses a stop signal.","good");
+      }
+      break;
+    case "tool": changeTool(value,false); break;
+    case "respond": {
+      if (state.progress || state.round >= responseRounds.length) break;
+      const round = responseRounds[state.round];
+      const correct = Number(value) === round.correct;
+      message(round.choices[Number(value)][1],correct ? "good" : "warn");
+      if (correct) {
+        state.round++;
+        state.progress = true;
+      } else state.mistakes++;
+      break;
+    }
+    case "advance-response":
+      state.progress = false;
+      message("");
+      return true;
+  }
+  return false;
+}
+
+function speak(copy) {
+  if (!narration || !("speechSynthesis" in window)) return;
+  window.speechSynthesis.cancel();
+  const speech = new SpeechSynthesisUtterance(copy.replaceAll("SpO₂","oxygen saturation"));
+  speech.lang = "en-CA";
+  speech.rate = .94;
+  window.speechSynthesis.speak(speech);
+}
+
+function speakActivity() {
+  speak(byId("activity-content").innerText);
+}
+
+function showReferences() {
+  byId("reference-dialog").showModal();
+  speak(byId("reference-content").innerText);
+}
+
+function showTray() {
+  byId("tray-tube").textContent = tray.outer ? "Outer cannula on stand" : "Outer cannula on tray";
+  byId("tray-insert").textContent = {inner:"Inner cannula fitted",obturator:"Obturator fitted · lumen blocked",none:"Lumen empty"}[tray.insert];
+  byId("tray-outer").textContent = tray.outer ? "Lift tube from stand" : "Return tube to stand";
+  byId("tray-inner").textContent = tray.insert === "inner" ? "Remove inner cannula" : "Fit inner cannula";
+  byId("tray-obturator").textContent = tray.insert === "obturator" ? "Remove obturator" : "Fit obturator";
+  byId("tray-diagram").dataset.insert = tray.insert;
+  byId("tray-diagram").dataset.outer = tray.outer ? "stand" : "tray";
+}
+
+function setTheme(theme) {
+  document.documentElement.dataset.theme = theme;
+  byId("theme-light").setAttribute("aria-pressed", String(theme === "light"));
+  byId("theme-dark").setAttribute("aria-pressed", String(theme === "dark"));
+}
+
+if (document.documentElement?.dataset.theme === "dark") setTheme("dark");
+
+document.addEventListener("click",event => {
+  const button = event.target.closest("button");
+  if (!button) return;
+  if (button.id === "theme-light" || button.id === "theme-dark") {
+    const theme = button.id === "theme-light" ? "light" : "dark";
+    setTheme(theme);
+    try {
+      localStorage.setItem("airway-lab-theme", theme);
+    } catch {}
+    return;
+  }
+  if (button.dataset.close) {
+    byId(button.dataset.close).close();
+    if (narration) window.speechSynthesis.cancel();
+    return;
+  }
+  const {action,val} = button.dataset;
+  if (action === "sources" || button.id === "sources") return showReferences();
+  if (button.id === "reset") return byId("reset-dialog").showModal();
+  if (button.id === "demo") {
+    demo = !demo;
+    button.setAttribute("aria-pressed", String(demo));
+    render();
+    if (demo) byId("demo-guide").focus();
+    return speakActivity();
+  }
+  if (button.id === "confirm-reset") {
+    state = initialState();
+    changeView("reset");
+    tray = {outer:true,insert:"inner"};
+    byId("tray-feedback").textContent = "";
+    showTray();
+    message("");
+    byId("reset-dialog").close();
+    render(true);
+    return speakActivity();
+  }
+  if (button.id === "read") {
+    if (!("speechSynthesis" in window)) {
+      message("Read aloud is unavailable in this browser.","warn");
+      return render();
+    }
+    narration = !narration;
+    button.setAttribute("aria-pressed", String(narration));
+    button.textContent = narration ? "◖  Stop reading" : "◖  Read aloud";
+    if (!narration) return window.speechSynthesis.cancel();
+    return speakActivity();
+  }
+  if (action === "tray") {
+    showTray();
+    byId("tray-dialog").showModal();
+    return speak(byId("tray-copy").innerText);
+  }
+  if (action === "tray-part") {
+    const status = byId("tray-feedback");
+    if (val === "outer") {
+      tray.outer = !tray.outer;
+      status.textContent = "The entire tube can be handled on this stand. Clinical tube changes require an approved plan and trained staff.";
+    } else if (tray.insert !== "none" && tray.insert !== val) {
+      status.textContent = "Remove the fitted part before inserting the other piece.";
+    } else {
+      tray.insert = tray.insert === val ? "none" : val;
+      status.textContent = tray.insert === "obturator" ? "The obturator guides tube insertion and blocks airflow while fitted. It must be removed immediately after insertion." : tray.insert === "inner" ? "The inner cannula provides a patent, removable liner inside the outer tube." : "The lumen is now empty on the stand.";
+    }
+    showTray();
+    return speak(status.textContent);
+  }
+  if (!action) return;
+  const changedStage = handle(action,val);
+  render(changedStage);
+  if (changedStage && !feedback) speakActivity();
+  else if (demo) speak(`${feedback} ${byId("demo-instruction").textContent}`.trim());
+  else if (feedback) speak(feedback);
+  else if (action === "marker" || action === "unlabeled") speak(`Identify marker ${state.selected + 1}.`);
+});
+
+const drawing = byId("drawing");
+document.addEventListener("dragstart",event => {
+  const tool = event.target.closest('[data-tool][draggable="true"]');
+  if (tool && state.stage === 2) {
+    event.dataTransfer.setData("application/x-airway-equipment",tool.dataset.tool);
+    event.dataTransfer.effectAllowed = "copy";
+  }
+});
+drawing.addEventListener("dragover",event => {
+  if (state.stage !== 2 || !event.dataTransfer.types.includes("application/x-airway-equipment")) return;
+  event.preventDefault();
+  event.dataTransfer.dropEffect = "copy";
+  drawing.classList.add("drop-target");
+});
+drawing.addEventListener("dragleave",event => {
+  if (!drawing.contains(event.relatedTarget)) drawing.classList.remove("drop-target");
+});
+drawing.addEventListener("drop",event => {
+  drawing.classList.remove("drop-target");
+  if (state.stage !== 2) return;
+  const id = event.dataTransfer.getData("application/x-airway-equipment");
+  if (!id) return;
+  event.preventDefault();
+  changeTool(id,true);
+  render();
+  speak(demo ? `${feedback} ${byId("demo-instruction").textContent}`.trim() : feedback);
+});
+document.addEventListener("dragend",() => drawing.classList.remove("drop-target"));
+
+byId("reference-content").innerHTML = `<p>The CNO sets Ontario nursing practice standards. RNAO publishes best practice guidelines. Adult tracheostomy references inform the equipment and airway scenarios.</p><ul>${references.map(([name,url,info]) => `<li><a href="${url}" target="_blank" rel="noopener noreferrer">${name}</a><br>${info}</li>`).join("")}</ul>`;
+render();
+</script>
+</body>
+</html>
