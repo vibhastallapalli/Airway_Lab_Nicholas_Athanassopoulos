@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en-CA">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Airway Lab is an interactive simulation for Level 2 nursing students. It helps students practise adult tracheostomy assessment, identify equipment, and make safe care decisions.">
+  <title>Airway Lab | Tracheostomy simulation</title>
+  <script>
+    try {
+      if (localStorage.getItem("airway-lab-theme") === "dark") document.documentElement.dataset.theme = "dark";
+    } catch {}
+  </script>
+  <style>/* STYLE */</style>
+</head>
+<body>
+  <a class="skip" href="#workbench">Skip to the simulation</a>
+  <header class="mast">
+    <div class="mast-inner">
+      <div class="brand"><span class="brand-mark" aria-hidden="true">✚</span><span>Airway<span class="brand-light"> Lab</span></span></div>
+      <div class="mast-actions"><button class="quiet demo-toggle" id="demo" type="button" aria-pressed="false" aria-controls="demo-guide">Demo guide</button><button class="quiet" id="read" type="button" aria-pressed="false">◖ &nbsp;Read aloud</button><button class="quiet" id="sources" type="button">References</button><button class="quiet reset" id="reset" type="button" aria-label="Reset case">↻ <span>Reset</span></button><div class="theme-switch" role="group" aria-label="Colour theme"><button type="button" id="theme-light" aria-pressed="true">Light</button><button type="button" id="theme-dark" aria-pressed="false">Dark</button></div></div>
+    </div>
+  </header>
+  <main class="frame">
+    <div class="intro"><div><h1>Tracheostomy simulation</h1><p>Adult acute care <span aria-hidden="true">/</span> Ontario nursing skills lab</p></div><div class="tag"><span></span> Simulation only</div></div>
+    <div class="layout">
+      <aside class="case-column" aria-label="Case and progress">
+        <section class="panel journey"><div class="rail-title"><h2>Learning path</h2><span id="progress"></span></div><div class="progress-track" aria-hidden="true"><i id="progress-bar"></i></div><nav aria-label="Learning path" id="steps"></nav></section>
+        <section class="panel patient" id="patient" aria-labelledby="patient-name"><div class="case-heading"><span class="initials" aria-hidden="true">AC</span><div><h2 id="patient-name">Alex Chen</h2><p>58 years · Simulated patient</p></div></div><div class="vitals" id="vitals"></div><p class="patient-foot" id="patient-foot"></p></section>
+      </aside>
+      <section class="bench" id="workbench" aria-labelledby="bench-title" tabindex="-1">
+        <div class="bench-head"><div><h2 id="bench-title">Airway workbench</h2><p>Adult cuffed, dual-cannula tube</p></div><span id="view-label">3D cutaway</span></div>
+        <div class="drawing" id="drawing"><canvas id="airway" width="1240" height="1000" role="img" tabindex="0" aria-label="Rotatable cutaway of a patient’s head, neck and tracheostomy. The equipment state is described below." aria-describedby="orbit-help"></canvas><div id="markers" class="markers"></div></div>
+        <div class="view-tools" id="view-tools" role="group" aria-label="Model controls"><span id="orbit-help">Drag to rotate. Use the buttons or arrow keys to adjust the view.</span><div class="view-buttons"><button type="button" data-view="left" aria-label="Rotate model left" title="Rotate left">⟲</button><button type="button" data-view="right" aria-label="Rotate model right" title="Rotate right">⟳</button><button type="button" data-view="in" aria-label="Zoom in on the tracheostomy" title="Zoom in">+</button><button type="button" data-view="out" aria-label="Zoom out of the tracheostomy" title="Zoom out">−</button><button type="button" data-view="reset">Reset view</button></div></div>
+        <div class="bench-status" id="bench-status"></div>
+      </section>
+      <section class="panel activity" id="activity" aria-labelledby="activity-heading" tabindex="-1">
+        <div id="activity-content"></div>
+        <div class="sr" id="demo-announcement" role="status" aria-atomic="true"></div>
+        <div class="feedback" id="feedback" role="status" aria-atomic="true"></div>
+        <div class="activity-footer" id="activity-footer"></div>
+      </section>
+    </div>
+    <footer class="page-footer"><span>For instructor-led practice. Follow local policy and supervision in clinical placements.</span><button class="text-btn" data-action="sources">Clinical references</button></footer>
+  </main>
+  <dialog id="reference-dialog" aria-labelledby="reference-title"><div class="dialog-head"><h2 id="reference-title">Clinical references</h2><button class="quiet" data-close="reference-dialog" aria-label="Close references">✕</button></div><div class="dialog-body" id="reference-content"></div></dialog>
+  <dialog id="reset-dialog" aria-labelledby="reset-title"><div class="dialog-head"><h2 id="reset-title">Reset this case?</h2><button class="quiet" data-close="reset-dialog" aria-label="Close reset dialog">✕</button></div><div class="dialog-body"><p>Your scores and equipment changes will be cleared.</p><div class="dialog-buttons"><button class="secondary" data-close="reset-dialog">Keep playing</button><button class="primary" id="confirm-reset">Reset case</button></div></div></dialog>
+  <dialog id="tray-dialog" aria-labelledby="tray-title"><div class="dialog-head"><h2 id="tray-title">Off-patient tube trainer</h2><button class="quiet" data-close="tray-dialog" aria-label="Close off-patient trainer">✕</button></div><div class="dialog-body" id="tray-copy"><p>Handle the whole tube and compare the inner cannula with the obturator on the equipment stand.</p><div class="tray-diagram" id="tray-diagram" aria-hidden="true"><span class="tray-rest"></span><span class="tray-piece"><i></i></span></div><div class="tray-states" role="status"><strong id="tray-tube"></strong><span id="tray-insert"></span></div><div class="tray-controls"><button class="secondary" id="tray-outer" data-action="tray-part" data-val="outer"></button><button class="secondary" id="tray-inner" data-action="tray-part" data-val="inner"></button><button class="secondary" id="tray-obturator" data-action="tray-part" data-val="obturator"></button></div><div class="feedback" id="tray-feedback" role="status" aria-atomic="true"></div></div></dialog>
+  <script>/* CONTENT */</script>
+  <script>/* FIGURE */</script>
+  <script>/* GAME */</script>
+</body>
+</html>
